@@ -1,4 +1,4 @@
-:root { color-scheme: light; --ink: #172f32; --green: #086458; --paper: #f7f8f4; --line: #c9d7d2; }
+:root { color-scheme: dark; --ink: #f5ecdb; --green: #efbe6b; --paper: #10141e; --line: #41414a; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
 a { color: var(--green); text-underline-offset: .23em; }
@@ -12,7 +12,7 @@ header img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%
 h1,h2,h3 { line-height: 1.12; letter-spacing: -.035em; }
 h1 { font-size: clamp(2.5rem,6vw,5rem); margin: .2em 0; } h2 { font-size: clamp(1.65rem,3vw,2.4rem); margin: 0 0 1rem; }
 .role { color: var(--green); font-weight: 700; margin: 0; } .intro { max-width: 60ch; }
-.primary { background: var(--green); color: white; padding: .6rem 1.1rem; border-radius: .35rem; text-decoration: none; font-weight: 650; }
+.primary { background: var(--green); color: #161922; padding: .6rem 1.1rem; border-radius: .35rem; text-decoration: none; font-weight: 650; }
 section { padding-block: 2rem; border-top: 1px solid var(--line); } .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.2rem; }
 .card { display: block; color: inherit; text-decoration: none; } .card:hover h3 { text-decoration: underline; }
 .card img, figure img { width: 100%; height: auto; display: block; border-radius: .35rem; }
@@ -24,3 +24,37 @@ details { padding: .7rem 0; } summary { cursor: pointer; color: var(--green); fo
 figure { margin: 1rem 0; } figcaption { margin-top: .4rem; } footer { padding-block: 2rem; }
 @media(max-width: 700px) { .grid { grid-template-columns: 1fr; } header { grid-template-columns: 1fr; gap: .75rem; } header img { width: 80px; order: -1; } nav { gap: .5rem 1rem; } }
 @media print { nav,.print { display:none; } body { background: white; font-size: 10pt; } .wrap { padding: 0; } section { padding-block: .5rem; } h1 { font-size: 26pt; } h2 { font-size: 16pt; } article { break-inside: avoid; } }
+.wrap { max-width: 1440px; }
+header { grid-template-columns: clamp(96px,13vw,170px) 1fr; padding-block: clamp(2rem,5vw,4rem); background: radial-gradient(ellipse at 18% 50%,#292a31 0,transparent 60%); }
+header img { grid-column: 1; grid-row: 1; border: 2px solid #967248; }
+header h1, header em, header .role { font-family: Georgia,serif; }
+header h1 { font-weight: 500; margin: .1em 0; }
+header em, header .role { color: var(--green); font-size: 1.3rem; }
+.actions a { padding: .45em .9em; border: 1px solid #967248; border-radius: 2em; }
+.desk { display: grid; grid-template-columns: minmax(165px,21%) minmax(0,1fr); gap: clamp(1rem,3vw,3rem); }
+aside { border-right: 1px solid var(--line); padding-right: 1rem; }
+aside h2, .tag { font: 650 .8rem/1.5 ui-monospace,monospace; letter-spacing: .05em; }
+aside a { display: flex; align-items: center; gap: .65rem; padding: .8rem .45rem; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+aside a:hover, aside [aria-current] { background: #292730; box-shadow: inset 2px 0 #efbe6b; }
+aside img { width: 42px; height: 42px; object-fit: cover; }
+aside small { display: block; color: #c9bdac; }
+.project-row,.study { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 1.25rem; align-items: center; }
+.project-row { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.project-row:first-child { padding-top: 0; }
+.project-row img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #080c13; }
+.project-row h3 { font-size: 2rem; margin: .2em 0; }
+.case { padding-block: 2rem; }
+.case h1 { margin-top: 0; }
+.study { background: #191e29; padding: 1rem; border: 1px solid var(--line); }
+.study section { padding: 0; border: none; }
+.study h2 { font-size: 1.3rem; }
+.case figure { margin: 0; }
+@media(max-width: 760px) {
+  .desk,.project-row,.study { grid-template-columns: 1fr; }
+  aside { border: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  aside h2,aside img { display: none; }
+  aside a { padding: .5rem; }
+  header { grid-template-columns: 1fr; }
+  header img { width: 88px; }
+}
+@media print { :root { color-scheme: light; --ink: #111; --green: #222; --line: #bbb; } }

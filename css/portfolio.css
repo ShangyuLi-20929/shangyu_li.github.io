@@ -1,0 +1,26 @@
+:root { color-scheme: light; --ink: #172f32; --green: #086458; --paper: #f7f8f4; --line: #c9d7d2; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+a { color: var(--green); text-underline-offset: .23em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #bb610c; outline-offset: 4px; }
+.wrap { max-width: 1140px; padding-inline: clamp(20px,5vw,70px); margin: auto; }
+nav, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.4rem; }
+nav { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+nav strong { margin-right: auto; } nav a { text-decoration: none; }
+header { display: grid; grid-template-columns: 1fr minmax(125px,22%); gap: 2rem; align-items: center; padding-block: clamp(2rem,5vw,5rem); }
+header img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+h1,h2,h3 { line-height: 1.12; letter-spacing: -.035em; }
+h1 { font-size: clamp(2.5rem,6vw,5rem); margin: .2em 0; } h2 { font-size: clamp(1.65rem,3vw,2.4rem); margin: 0 0 1rem; }
+.role { color: var(--green); font-weight: 700; margin: 0; } .intro { max-width: 60ch; }
+.primary { background: var(--green); color: white; padding: .6rem 1.1rem; border-radius: .35rem; text-decoration: none; font-weight: 650; }
+section { padding-block: 2rem; border-top: 1px solid var(--line); } .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.2rem; }
+.card { display: block; color: inherit; text-decoration: none; } .card:hover h3 { text-decoration: underline; }
+.card img, figure img { width: 100%; height: auto; display: block; border-radius: .35rem; }
+.card img { aspect-ratio: 16/10; object-fit: cover; background: #d2dfda; }
+.card h3 { margin: .85rem 0 .25rem; font-size: 1.45rem; } .card p { margin: .35rem 0; }
+.tag { color: var(--green); font-weight: 650; font-size: .9rem; }
+details { padding: .7rem 0; } summary { cursor: pointer; color: var(--green); font-weight: 650; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 1rem; }
+figure { margin: 1rem 0; } figcaption { margin-top: .4rem; } footer { padding-block: 2rem; }
+@media(max-width: 700px) { .grid { grid-template-columns: 1fr; } header { grid-template-columns: 1fr; gap: .75rem; } header img { width: 80px; order: -1; } nav { gap: .5rem 1rem; } }
+@media print { nav,.print { display:none; } body { background: white; font-size: 10pt; } .wrap { padding: 0; } section { padding-block: .5rem; } h1 { font-size: 26pt; } h2 { font-size: 16pt; } article { break-inside: avoid; } }

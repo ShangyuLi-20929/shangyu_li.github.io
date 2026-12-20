@@ -6,12 +6,20 @@ header img { grid-area: auto; }
 @media (max-width: 700px) {
   header { grid-template-columns: 1fr; }
 }
+.arcade{display:grid;grid-template-columns:42% 1fr;gap:clamp(20px,4vw,44px);align-items:center;color:inherit;text-decoration:none;background:#191e2d;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.arcade:hover{border-color:var(--green)}
+.arcade img{width:100%;height:100%;object-fit:cover;display:block}
+.arcade div{padding:26px 24px 26px 0}
+.arcade h2{margin:.25em 0}
+.arcade .primary{display:inline-block}
+@media(max-width:700px){.arcade{grid-template-columns:1fr;gap:0}.arcade div{padding:20px}}
 </style></head>
-<body><div class="wrap"><nav aria-label="Main navigation"><strong>Shangyu Li</strong><a href="#portfolio">Projects</a><a href="personal-projects.html">Personal projects</a><a href="#resume">Résumé</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<body><div class="wrap"><nav aria-label="Main navigation"><strong>Shangyu Li</strong><a href="#portfolio">Projects</a><a href="personal-projects.html">Personal projects</a><a href="#play">Play</a><a href="#resume">Résumé</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <header><div><p class="role">Gameplay Programmer</p><h1>Shangyu (Leo) Li</h1><p class="intro">I build gameplay systems in C++ and C#, from AI pathfinding to Unity editor tools that help designers work directly with game data.</p><div class="actions"><a class="primary" href="#portfolio">View selected projects</a><a href="gameplay-resume.html">Gameplay résumé</a></div></div><img src="assets/img/portfolio/ShangYu%20Li_Fixed.JPG" alt="Shangyu Li"></header>
 <main><section id="portfolio"><h2>Selected projects</h2><div class="grid"><article><a class="card" href="chessnomancy.html"><img src="assets/img/portfolio/chessnomancy_gameplay.png" alt="Tactical board and card interface"><h3>Chessnomancy</h3><p class="tag">Unity · C# · Editor tooling</p><p>I built Unity editor tools that let designers configure gameplay data without editing C#.</p></a></article>
 <article><a class="card" href="refraction.html"><img src="assets/img/portfolio/Refraction-Gameplay.PNG" alt="Pixel-art game world in Refraction"><h3>Refraction</h3><p class="tag">Custom C++ engine · UI programming</p><p>I implemented interactive menus and navigation in a custom C++ engine.</p></a></article>
 <article><a class="card" href="game-ai.html"><img src="assets/img/portfolio/ScreenshotAI.png" alt="Game AI simulation"><h3>Game AI</h3><p class="tag">C++ · A* · Behavior trees</p><p>I built grid-based A* pathfinding and implemented 10 reusable behavior-tree nodes for NPC decisions.</p></a></article></div></section>
+<section id="play" aria-label="Playable game"><a class="arcade" href="neural-overdrive.html"><img src="assets/img/portfolio/neural-overdrive.webp" width="720" height="450" loading="lazy" alt=""><div><p class="role">Playable game · Arcade survival</p><h2>Neural Overdrive</h2><p>Dodge incoming fire, upgrade your ship and survive three minutes to face the core. Move with WASD, arrow keys or touch.</p><span class="primary">Play in browser →</span></div></a></section>
 <section id="resume"><h2>Résumés</h2><div class="actions"><a href="gameplay-resume.html">Gameplay engineering résumé</a><a href="assets/resume/Resume_SDE.pdf">Software engineering résumé (PDF)</a></div></section>
 <section id="about"><h2>About me</h2><p class="intro">I studied Computer Science &amp; Game Design at DigiPen. I enjoy building tools with designers and tracing problems across systems. That same approach shaped my field work commissioning and troubleshooting autonomous forklifts.</p></section>
 <section id="contact"><h2>Get in touch</h2><p><a href="mailto:Leoli20929@gmail.com">Leoli20929@gmail.com</a> · <a href="https://www.linkedin.com/in/shangyu-li-b67134247/">LinkedIn</a> · <a href="https://github.com/ShangyuLi-20929">GitHub</a></p></section></main><footer>© Shangyu Li</footer></div></body></html>

@@ -1,0 +1,195 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Neural Overdrive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07091a;color:#fff4de;font: bold 13px monospace;overflow:hidden;touch-action:none;user-select:none}canvas:not(#field){display:none}#field,main{position:fixed;inset:0;width:100%;height:100%}main{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;pointer-events:none}button{pointer-events:auto;color:inherit;background:#10152ded;border:1px solid #827b98;padding:13px 18px;font:bold 13px monospace;letter-spacing:1px;cursor:pointer}button:hover,button:focus-visible{border-color:#78fffa;color:#78fffa}nav{position:fixed;right:3vw;top:20px;display:flex;gap:7px}nav button{padding:9px}h1{font:italic 1000 min(12.5vw,16vh)/.81 Arial;letter-spacing:-.075em;transform:scaleX(1.08);margin:3vh 0 5vh;text-shadow:0 5px #7b3c67,0 10px #181732}strong{padding:0 .19em;margin:0 -.19em;display:block;background:linear-gradient(#ffe889,#ff694f 55%,#ff386c);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px #942449) drop-shadow(0 6px #14132c)}small{text-shadow:0 1px 4px #151026;background:#11152ec4;padding:5px 10px;color:#74fff5;letter-spacing:4px;font-size:12px}p{line-height:1.7;margin:15px 12px;color:#ebe2fa;text-shadow:0 2px 3px black}.go{background:#73fbea;color:#09132b;border:0;box-shadow:0 5px #177c93;padding:17px 40px;font-size:16px;transform:skew(-9deg)}.go:hover,.go:focus-visible{background:white;color:#12182b}footer{position:fixed;bottom:4%;color:#c2bddf;font-size:12px}h2{font:italic 900 clamp(26px,6vw,58px) Arial;margin:12px}.chip{width:min(390px,90vw);text-align:left;margin:5px;color:#76fff0}.chip span{display:block;color:white;font:15px Arial;margin-top:6px}#home{position:fixed;left:3vw;top:28px;letter-spacing:2px}@media(max-width:600px){small{letter-spacing:2px}#home{font-size:10px}nav button{font-size:11px}footer{width:90%}}@media(max-height:500px){footer,#home{display:none}.chip{padding:6px}h2{margin:4px}p{margin:8px}}
+.back{position:fixed;left:3vw;top:20px;padding:9px;color:#fff4de;background:#10152ded;border:1px solid #827b98;text-decoration:none}.back:hover{color:#78fffa}body:has(#pause:not([hidden])) .back{display:none}</style>
+<canvas id="field"></canvas><main id="panel"></main><a class="back" href="index.html#play">← Portfolio</a><nav><button id="sound">SFX ON</button><button id="pause" hidden>Ⅱ</button></nav>
+<script>function boot(canvas,external=false){
+const c=canvas.getContext('2d'),panel=document.querySelector('main'),pause=document.querySelector('#pause'),sound=document.querySelector('#sound')
+const aqua='#66fff1',red='#ff4669',gold='#ffca65',tau=2*Math.PI,rand=Math.random,cos=Math.cos,sin=Math.sin
+let w,h,state='menu',p,enemies,shots,sparks,t,spawn,level,xp,kills,cd,boss,debug=false,best=0,stick,ac,muted=false,keys={},last=0
+try{best=+localStorage.neuralBest||0}catch{}
+function tone(f,d=.08){
+ if(!ac||muted)return
+ let o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.45,ac.currentTime+d);g.gain.value=.095;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)
+}
+sound.onclick=()=>{muted=!muted;sound.textContent=muted?'SFX OFF':'SFX ON';tone(700)}
+function screen(s,html=''){
+ state=s;panel.innerHTML=html;pause.hidden=s!=='play';stick=null
+ let b=panel.querySelector('.go');if(b)b.onclick=s==='pause'?()=>screen('play'):start
+}
+function menu(){screen('menu','<small>ARCADE SURVIVAL</small><h1>NEURAL<strong>OVERDRIVE</strong></h1><button class="go">▶ &nbsp; START RUN</button><p>Survive 180 seconds. Destroy the core.<br>WASD / Arrows / Drag to move · Auto-fire</p><footer>BEST '+best+' KILLS　 /　 F2 DEBUG　 /　 P PAUSE</footer>')}
+function start(){
+ try{ac??=new AudioContext();ac.resume()}catch{}
+ p={x:w/2,y:h/2,hp:5,r:12,inv:0,a:-tau/4,rate:.31,power:1,speed:225,spread:0,chain:0,weak:false,shield:0,aim:0}
+ enemies=[];shots=[];sparks=[];t=spawn=kills=xp=cd=0;level=1;boss=null;screen('play');tone(820,.3)
+}
+function toggle(){if(state==='play')screen('pause','<small>SIMULATION HALTED</small><h2>PAUSED</h2><button class="go">RESUME</button>');else if(state==='pause')screen('play')}
+pause.onclick=toggle
+window.onblur=()=>{keys={};if(state==='play')toggle()}
+window.onkeydown=e=>{
+ let k=e.key.toLowerCase();keys[k]=1;if(e.repeat)return
+ if(k==='f2'){e.preventDefault();debug=!debug}
+ if(k==='p'||k==='escape')toggle()
+ if(k==='enter')panel.querySelector('.go')?.click()
+ if(state==='chip')panel.querySelectorAll('.chip')[+k-1]?.click()
+}
+window.onkeyup=e=>keys[e.key.toLowerCase()]=0
+canvas.onpointerdown=e=>{if(state==='play'){canvas.setPointerCapture(e.pointerId);stick={x:e.clientX,y:e.clientY,u:0,v:0}}}
+canvas.onpointermove=e=>{if(stick){stick.u=e.clientX-stick.x;stick.v=e.clientY-stick.y}}
+canvas.onpointerup=canvas.onpointercancel=()=>stick=null
+function xpCost(l){return 3*l+2+Math.max(0,l-3)**2}
+const turnRates=[360,540,900,Infinity]
+function steer(current,goal,rank,dt){
+ const delta=Math.atan2(sin(goal-current),cos(goal-current))
+ const limit=turnRates[rank]*dt*tau/360
+ return rank===3||Math.abs(delta)<=limit?goal:current+Math.sign(delta)*limit
+}
+function upgrade(){
+ xp-=xpCost(level);level++;tone(1250,.32)
+ const bonus=level>=6?1:0
+ const haste=25+10*bonus
+ const aimChip=['Vector lock',['Turn faster to track enemies','Turn sharply when switching targets','Lock onto targets instantly'][p.aim],()=>p.aim++]
+ let list=[
+ ['Overclock',bonus?'Fire much faster':'Fire faster',()=>p.rate/=1+haste/100],
+ ['Rail core',bonus?'Each shot hits much harder':'Each shot hits harder',()=>p.power+=1+bonus],
+ ['Afterburner','Boost your movement speed',()=>p.speed*=1.15],
+ ['Repair kit','Restore a portion of your hull',()=>p.hp=Math.min(5,p.hp+3),p.hp<5],
+ ['Split signal','Fire extra shots to either side',()=>p.spread++,p.spread<2],
+ ['Chain reaction',bonus?'Defeated enemies unleash a powerful blast':'Defeated enemies explode, damaging nearby foes',()=>p.chain+=2+bonus],
+ ['Execution AI','Favor nearby enemies with low health',()=>p.weak=true,!p.weak],
+ ['Aegis','Gain a shield that absorbs incoming hits',()=>p.shield+=2]]
+ .filter(x=>x[3]!==false)
+ const guarantee=p.aim<3&&level%2===0
+ if(!guarantee&&p.aim<3)list.push(aimChip)
+ screen('chip','<small>LEVEL '+level+'</small><h2>INSTALL CHIP</h2>')
+ for(let i=1;i<=3;i++){let [name,desc,apply]=guarantee&&i===3?aimChip:list.splice(Math.floor(rand()*list.length),1)[0],b=document.createElement('button');b.className='chip';b.innerHTML=i+' / '+name+'<span>'+desc+'</span>';b.onclick=()=>{apply();screen('play');tone(900)};panel.append(b)}
+}
+function end(win){
+ best=Math.max(kills,best);try{localStorage.neuralBest=best}catch{}
+ screen('end','<small>'+Math.floor(t)+' SEC　 /　 LV '+level+'</small><h2>'+(win?'CORE DESTROYED':'SIGNAL LOST')+'</h2><p>'+kills+' KILLS　 /　 BEST '+best+'</p><button class="go">PLAY AGAIN</button><button style="margin-top:18px">TITLE</button>')
+ panel.lastChild.onclick=menu;tone(win?900:130,.6)
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)
+function add(type){
+ let a=rand()*tau,range=Math.min((w/2+35)/Math.abs(cos(a)),(h/2+35)/Math.abs(sin(a)))
+ let e={x:w/2+range*cos(a),y:h/2+range*sin(a),type,r:[13,9,21,16,46][type],hp:[1+Math.floor(t/75),1,6,3,220][type],speed:[63+t*.32,150,47,65,56][type],timer:1,a:0}
+ enemies.push(e);return e
+}
+function fire(o,a,hostile=false){
+ let s=hostile?154:610;shots.push({x:o.x,y:o.y,u:s*cos(a),v:s*sin(a),hostile,r:hostile?6:4,life:4})
+}
+function hit(){
+ if(p.inv>0)return
+ if(p.shield)p.shield--;else p.hp--
+ p.inv=1.3;tone(120,.24)
+}
+function step(d){
+ t+=d;p.inv-=d;cd-=d;spawn-=d
+ let u=stick?stick.u:Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),v=stick?stick.v:Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup)),m=p.speed*d/Math.max(stick?42:1,Math.hypot(u,v))
+ p.x=Math.max(18,Math.min(w-18,p.x+u*m));p.y=Math.max(68,Math.min(h-18,p.y+v*m))
+ if(t>=180&&!boss){boss=add(4);tone(90,1)}
+ if(spawn<=0&&enemies.length<80){spawn=boss?1.4:Math.max(.24,.85-t*.0036);let n=rand();add(t>50&&n<.13?3:t>28&&n<.3?2:t>12&&n<.52?1:0)}
+ let target=null,score=Infinity
+ for(let e of enemies){
+ let r=dist(e,p),a=e.a=angle(e,p),s=e.speed*d
+ if(e.type>=3){if(r<215)s=0;if((e.timer-=d)<=0){e.timer=e===boss?1.35:2.35;let count=e===boss?12:1;for(let i=0;i<count;i++)fire(e,a+i*tau/count,true)}}
+ e.x+=cos(a)*s;e.y+=sin(a)*s
+ if(r<e.r+p.r)hit()
+ let rank=r+(p.weak&&r<250?e.hp*30-250:0)
+ if(rank<score){score=rank;target=e}
+ }
+ if(target){const goal=angle(p,target)
+ p.a=steer(p.a,goal,p.aim,d)
+ // Hold the shot while turning, then fire along the nose.
+ if(cd<=0&&cos(goal-p.a)>.99999){cd=p.rate;tone(520);for(let i=-p.spread;i<=p.spread;i++)fire(p,p.a+i*.15)}}
+ for(let b of shots){
+ b.x+=b.u*d;b.y+=b.v*d;b.life-=d
+ if(b.hostile){if(dist(b,p)<b.r+p.r){hit();b.life=0}}
+ else for(let e of enemies)if(e.hp>0&&dist(e,b)<e.r+b.r){e.hp-=p.power;b.life=0;break}
+ }
+ shots=shots.filter(b=>b.life>0&&b.x>-60&&b.y>-60&&b.x<w+60&&b.y<h+60)
+ enemies=enemies.filter(e=>{
+ if(e.hp>0)return true
+ kills++;xp++;tone(210)
+ if(p.chain)for(let f of enemies)if(dist(e,f)<95)f.hp-=p.chain
+ for(let i=0;i<12;i++)sparks.push({x:e.x,y:e.y,u:rand()*310-155,v:rand()*310-155,life:rand()*.45})
+ return false})
+ sparks=sparks.filter(b=>{b.x+=b.u*d;b.y+=b.v*d;return (b.life-=d)>0})
+ if(p.hp<=0)end(false);else if(boss&&boss.hp<=0)end(true);else if(xp>=xpCost(level))upgrade()
+}
+function path(points,color,fill=false,line=1){
+ c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
+ if(fill){c.fillStyle=color;c.fill()}else{c.strokeStyle=color;c.lineWidth=line;c.stroke()}
+}
+function circle(o,r,color,fill=false){
+ c.beginPath();c.arc(o.x,o.y,r,0,tau);c.lineWidth=1.5;if(fill){c.fillStyle=color;c.fill()}else{c.strokeStyle=color;c.stroke()}
+}
+function rect(x,y,a,b,color){c.fillStyle=color;c.fillRect(x,y,a,b)}
+function label(x,y,str,color='white'){c.fillStyle=color;c.font='bold 13px monospace';c.fillText(str,x,y)}
+function ship(o){
+ c.save();c.translate(o.x,o.y);c.rotate(o.a);c.shadowColor=aqua;c.shadowBlur=12
+ path([-9,-5,-25-rand()*9,0,-9,5],aqua,true)
+ path([21,0,-16,-15,-10,0,-16,15],'#eefaff',true)
+ path([11,0,-15,-9,-8,0,-15,9],'#134570',true)
+ path([7,0,-7,-3,-7,3],aqua,true);c.restore()
+}
+function title(time){
+ let y=h*.64,x=w/2,r=Math.min(w*.37,h*.42),g=c.createLinearGradient(0,0,0,y)
+ g.addColorStop(0,'#070921');g.addColorStop(.66,'#35205f');g.addColorStop(1,'#fe5369');rect(0,0,w,h,g)
+ for(let i=1;i<200;i++)rect(w*(i*.61803%1),y*(i*i*.01923%1),i%3,1,'#d6caff99')
+ c.save();c.beginPath();c.arc(x,y-r*.34,r,0,tau);c.clip()
+ g=c.createLinearGradient(0,y-r*1.34,0,y);g.addColorStop(0,'#ffb454');g.addColorStop(.6,'#fa3869');g.addColorStop(1,'#8c1d69')
+ for(let i=0;i<30;i++)rect(x-r,y-r*1.34+i*r*.045,r*2,r*(.046-i*.00084),g)
+ c.restore()
+ for(let j=0;j<2;j++){
+ let pts=[0,y];for(let i=0;i<=60;i++)pts.push(i*w/60,y-h*(.06+.19*Math.abs(i/30-1))*(.67+.21*sin(i+j*13)+.12*sin(33*i))+j*h*.05)
+ path([...pts,w,y],j?'#100f30':'#472054',true);path(pts,j?'#9557bf':'#ff9085')
+ }
+ rect(0,y,w,h,'#0e0c28')
+ for(let i=-22;i<=22;i++)path([x+i*w/38,y,x+i*w/7,h],'#543181')
+ for(let i=0;i<16;i++){let z=y+(h-y)*((i+time/900%1)/16)**2;rect(0,z,w,1,'#6b3694')}
+ rect(0,y,w,2,'#f390ab')
+}
+let fps=60
+function arena(){
+ rect(0,0,w,h,'#090e21')
+ for(let x=0;x<w;x+=48)rect(x,0,1,h,'#16213b')
+ for(let y=0;y<h;y+=48)rect(0,y,w,1,'#16213b')
+ for(let b of sparks)rect(b.x,b.y,3,3,gold)
+ for(let e of enemies){
+ let color=[red,gold,'#bd84ff','#ff8a47',red][e.type]
+ c.save();c.translate(e.x,e.y);c.rotate(e.a);c.scale(e.r,e.r)
+ let shape=[[1,0,-.8,-.85,-.45,0,-.8,.85,1,0],[1,0,0,-.6,-1,0,0,.6,1,0],[1,0,.5,-.87,-.5,-.87,-1,0,-.5,.87,.5,.87,1,0],[.8,.8,-.8,.8,-.8,-.8,.8,-.8,.8,.8]][e.type]||Array.from({length:34},(_,i)=>(i%2?sin:cos)(Math.floor(i/2)*tau/16)*(i%4<2?1:.73))
+ path(shape,'#371931',true);path(shape,color,false,.13);rect(-.16,-.16,.32,.32,color);c.restore()
+ if(debug){circle(e,e.r,aqua);path([e.x,e.y,p.x,p.y],'#86ffde55');label(e.x,e.y-16,(e.type>=3?'FIRE ':'SEEK ')+e.hp)}
+ }
+ c.shadowBlur=10
+ for(let b of shots){c.shadowColor=b.hostile?gold:aqua;circle(b,b.r,c.shadowColor,true)}
+ c.shadowBlur=0
+ if(p.inv>0||p.shield)circle(p,24,p.shield?aqua:red)
+ ship(p)
+ if(stick){circle(stick,43,'#ffffff66');let n=Math.max(1,Math.hypot(stick.u,stick.v)/42);circle({x:stick.x+stick.u/n,y:stick.y+stick.v/n},16,'#ffffff88',true)}
+ rect(0,0,w,60,'#080b1e');for(let i=0;i<5;i++)rect(12+i*15,16,12,10,i<p.hp?red:'#482338')
+ label(12,46,'LV '+level+'  '+kills+' KILLS',aqua);label(Math.min(w*.42,175),28,boss?'CORE':Math.ceil(180-t)+'s',gold)
+ rect(0,57,w*Math.min(1,xp/xpCost(level)),3,aqua)
+ if(boss)rect(0,62,w*boss.hp/220,5,red)
+ if(debug){label(12,h-38,xp+'/'+xpCost(level)+' XP / '+(p.aim===3?'INSTANT':turnRates[p.aim]+' DEG/S'),aqua);circle(p,p.r,aqua);label(12,h-18,Math.round(fps)+' FPS / '+enemies.length+' HOSTILES / '+shots.length+' SHOTS',aqua)}
+ if(state!=='play')rect(0,0,w,h,'#06091aca')
+}
+menu()
+function frame(now){
+ if(w!==innerWidth||h!==innerHeight){
+ let ratio=Math.min(devicePixelRatio,2),old=w,oh=h;w=innerWidth;h=innerHeight
+ if(p){for(let o of [p,...enemies,...shots]){o.x*=w/old;o.y*=h/oh}}
+ canvas.width=w*ratio;canvas.height=h*ratio;c.setTransform(ratio,0,0,ratio,0,0)
+ }
+ let dt=(now-last)/1000;last=now;if(dt>0)fps=.95*fps+.05/dt
+ if(state==='menu')title(now)
+ else{for(let left=Math.min(.1,dt);left>0&&state==='play';left-=1/90)step(Math.min(left,1/90));arena()}
+ if(!external)requestAnimationFrame(frame)
+}
+if(!external)requestAnimationFrame(frame)
+return frame
+}
+;boot(document.querySelector("#field"))</script></html>
+
